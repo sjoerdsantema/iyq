@@ -1,0 +1,22 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install yq
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then brew install yq; else sudo snap install yq; fi
+          yq --version
+      - run: go vet ./...
+      - run: go test ./...
